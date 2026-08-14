@@ -29,3 +29,7 @@ These should be removed through Box3D-owned policies rather than by adding a min
 3. Whether file APIs should return failure, be excluded, or receive a platform I/O callback interface.
 4. Whether timer and atomics mutex hooks belong in this feature or separate approved changes.
 5. Which angle reduction algorithm provides the required behavior for very large finite inputs while preserving deterministic native results.
+
+## Host-hooks branch
+
+The stacked `proposal/wasm-host-hooks` branch prototypes an optional monotonic microsecond clock and an acquire/release mutex for wasm atomics builds. The smoke test checks advancing and decreasing clock values, and `test/wasm_mutex.sh` stress-tests the actual mutex with one through four Node workers sharing WebAssembly memory.

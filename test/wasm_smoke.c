@@ -2,6 +2,12 @@
 
 static unsigned char arena[16 * 1024 * 1024];
 static size_t cursor;
+static uint64_t ticks;
+
+uint64_t b3PlatformTicks( void )
+{
+	return ticks;
+}
 
 static void* testAlloc( int32_t size, int32_t alignment )
 {
@@ -19,17 +25,30 @@ int main( void )
 {
 	b3SetAllocator( testAlloc, testFree );
 
+	uint64_t start = b3GetTicks();
+	ticks = 2500;
+	if ( b3GetMillisecondsAndReset( &start ) != 2.5f || start != ticks )
+	{
+		return 1;
+	}
+
+	ticks = 2000;
+	if ( b3GetMillisecondsAndReset( &start ) != 0.0f || start != ticks )
+	{
+		return 2;
+	}
+
 	float angle = b3UnwindAngle( 3.0f * B3_PI );
 	if ( angle < -B3_PI || angle > B3_PI )
 	{
-		return 1;
+		return 3;
 	}
 
 	b3WorldDef worldDef = b3DefaultWorldDef();
 	b3WorldId worldId = b3CreateWorld( &worldDef );
 	if ( b3World_IsValid( worldId ) == false )
 	{
-		return 2;
+		return 4;
 	}
 	b3DestroyWorld( worldId );
 	return 0;

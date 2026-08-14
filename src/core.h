@@ -149,6 +149,10 @@ void b3DestroyMutex( b3Mutex* m );
 void b3LockMutex( b3Mutex* m );
 void b3UnlockMutex( b3Mutex* m );
 
+#if defined( B3_PLATFORM_WASM_FREESTANDING )
+uint64_t b3PlatformTicks( void );
+#endif
+
 typedef struct b3Semaphore b3Semaphore;
 b3Semaphore* b3CreateSemaphore( int initCount );
 void b3DestroySemaphore( b3Semaphore* s );
