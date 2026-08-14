@@ -29,6 +29,7 @@
 #include "box3d/collision.h"
 #include "box3d/types.h"
 
+#include <stdio.h>
 #include <string.h>
 
 // Snapshot image magic 'BNS3' and version

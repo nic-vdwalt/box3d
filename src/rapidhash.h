@@ -154,7 +154,7 @@
   *  Xors and overwrites B contents with C's high 64 bits.
   */
  RAPIDHASH_INLINE_CONSTEXPR void rapid_mum(uint64_t *A, uint64_t *B) RAPIDHASH_NOEXCEPT {
- #if defined(__SIZEOF_INT128__)
+ #if defined(__SIZEOF_INT128__) && !defined(__wasm32__)
    __uint128_t r=*A; r*=*B;
    #ifdef RAPIDHASH_PROTECTED
    *A^=(uint64_t)r; *B^=(uint64_t)(r>>64);

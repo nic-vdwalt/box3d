@@ -8,7 +8,14 @@
 #include "box3d/collision.h"
 #include "box3d/constants.h"
 
+#if defined( B3_PLATFORM_WASM_FREESTANDING )
+#define fabsf __builtin_fabsf
+#define floorf __builtin_floorf
+#define isinf __builtin_isinf
+#define isnan __builtin_isnan
+#else
 #include <math.h>
+#endif
 #include <string.h>
 
 bool b3IsValidFloat( float a )

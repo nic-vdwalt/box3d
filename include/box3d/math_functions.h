@@ -7,8 +7,12 @@
 
 #include <float.h>
 
-// for sqrtf and remainderf
+#if defined( __wasm32__ ) && !defined( __EMSCRIPTEN__ ) && defined( __clang__ )
+#define sqrtf __builtin_sqrtf
+#define nextafterf __builtin_nextafterf
+#else
 #include <math.h>
+#endif
 #include <stdbool.h>
 
 /**
@@ -195,14 +199,14 @@ B3_API float b3Atan2( float y, float x );
 /// for cross-platform determinism.
 B3_API b3CosSin b3ComputeCosSin( float radians );
 
-/// @deprecated 
+/// @deprecated
 B3_INLINE float b3Sin( float radians )
 {
 	b3CosSin cs = b3ComputeCosSin( radians );
 	return cs.sine;
 }
 
-/// @deprecated 
+/// @deprecated
 B3_INLINE float b3Cos( float radians )
 {
 	b3CosSin cs = b3ComputeCosSin( radians );
@@ -212,8 +216,13 @@ B3_INLINE float b3Cos( float radians )
 /// Convert any angle into the range [-pi, pi].
 B3_INLINE float b3UnwindAngle( float radians )
 {
+	const float twoPi = 2.0f * B3_PI;
+#if defined( __wasm32__ ) && !defined( __EMSCRIPTEN__ ) && defined( __clang__ )
+	return radians - twoPi * __builtin_nearbyintf( radians / twoPi );
+#else
 	// Assuming this is deterministic
-	return remainderf( radians, 2.0f * B3_PI );
+	return remainderf( radians, twoPi );
+#endif
 }
 
 /// Vector addition.
