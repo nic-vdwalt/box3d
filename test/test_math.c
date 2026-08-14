@@ -2,10 +2,11 @@
 // SPDX-License-Identifier: MIT
 
 #include "math_internal.h"
-#include "utils.h"
 #include "test_macros.h"
+#include "utils.h"
 
 #include <float.h>
+#include <math.h>
 #include <stdio.h>
 
 // 0.0023 degrees
@@ -13,6 +14,38 @@
 
 int MathTest( void )
 {
+	const float unwindCases[] = {
+		0.0f,
+		-0.0f,
+		B3_PI,
+		-B3_PI,
+		nextafterf( B3_PI, INFINITY ),
+		nextafterf( B3_PI, -INFINITY ),
+		nextafterf( -B3_PI, INFINITY ),
+		nextafterf( -B3_PI, -INFINITY ),
+		3.0f * B3_PI,
+		-3.0f * B3_PI,
+		5.0f * B3_PI,
+		-5.0f * B3_PI,
+		1.0e10f,
+		-1.0e10f,
+		FLT_MAX,
+		-FLT_MAX,
+	};
+
+	for ( int index = 0; index < ARRAY_COUNT( unwindCases ); ++index )
+	{
+		float input = unwindCases[index];
+		float expected = remainderf( input, 2.0f * B3_PI );
+		float actual = b3UnwindAngle( input );
+		ENSURE( actual == expected );
+		ENSURE( signbit( actual ) == signbit( expected ) );
+	}
+
+	ENSURE( isnan( b3UnwindAngle( NAN ) ) );
+	ENSURE( isnan( b3UnwindAngle( INFINITY ) ) );
+	ENSURE( isnan( b3UnwindAngle( -INFINITY ) ) );
+
 	for ( float t = -10.0f; t < 10.0f; t += 0.01f )
 	{
 		float angle = B3_PI * t;
@@ -247,7 +280,7 @@ int MathTest( void )
 		ENSURE_SMALL( w.y - v2.y, 10.0f * FLT_EPSILON );
 	}
 
-	for (int i = 0; i < 100; ++i)
+	for ( int i = 0; i < 100; ++i )
 	{
 		float a = RandomFloat();
 		double b = a;
@@ -256,7 +289,7 @@ int MathTest( void )
 	}
 
 	b3Quat q1 = b3Quat_identity;
-	b3Quat q2 = b3MakeQuatFromAxisAngle(b3Vec3_axisZ, 0.5f * B3_PI );
+	b3Quat q2 = b3MakeQuatFromAxisAngle( b3Vec3_axisZ, 0.5f * B3_PI );
 	int n = 100;
 	for ( int i = 0; i <= n; ++i )
 	{
@@ -264,7 +297,7 @@ int MathTest( void )
 		b3Quat q = b3NLerp( q1, q2, alpha );
 		float angle = b3GetTwistAngle( q );
 		ENSURE_SMALL( alpha * 0.5f * B3_PI - angle, 1.0f * B3_DEG_TO_RAD );
-		//printf( "angle = [%g %g %g]\n", alpha, alpha * 0.5f * B3_PI, angle );
+		// printf( "angle = [%g %g %g]\n", alpha, alpha * 0.5f * B3_PI, angle );
 	}
 
 	{

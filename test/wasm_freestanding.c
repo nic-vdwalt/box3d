@@ -1,5 +1,25 @@
 #include "wasm_freestanding.h"
 
+int vsnprintf( char* buffer, size_t size, const char* format, va_list args )
+{
+	(void)format;
+	(void)args;
+	if ( size > 0 )
+	{
+		buffer[0] = '\0';
+	}
+	return 0;
+}
+
+int snprintf( char* buffer, size_t size, const char* format, ... )
+{
+	va_list args;
+	va_start( args, format );
+	int result = vsnprintf( buffer, size, format, args );
+	va_end( args );
+	return result;
+}
+
 void* memcpy( void* destination, const void* source, size_t size )
 {
 	unsigned char* destinationBytes = destination;

@@ -218,7 +218,35 @@ B3_INLINE float b3UnwindAngle( float radians )
 {
 	const float twoPi = 2.0f * B3_PI;
 #if defined( __wasm32__ ) && !defined( __EMSCRIPTEN__ ) && defined( __clang__ )
-	return radians - twoPi * __builtin_nearbyintf( radians / twoPi );
+	if ( __builtin_isfinite( radians ) == false )
+	{
+		return radians - radians;
+	}
+
+	bool negative = radians < 0.0f;
+	float result = negative ? -radians : radians;
+	float divisor = twoPi;
+	while ( divisor <= 0.5f * result && divisor <= 0.5f * FLT_MAX )
+	{
+		divisor *= 2.0f;
+	}
+
+	bool quotientOdd = false;
+	while ( divisor >= twoPi )
+	{
+		if ( result >= divisor )
+		{
+			result -= divisor;
+			quotientOdd = divisor == twoPi;
+		}
+		divisor *= 0.5f;
+	}
+
+	if ( result > B3_PI || ( result == B3_PI && quotientOdd ) )
+	{
+		result -= twoPi;
+	}
+	return negative ? -result : result;
 #else
 	// Assuming this is deterministic
 	return remainderf( radians, twoPi );

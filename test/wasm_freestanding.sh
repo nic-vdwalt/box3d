@@ -30,7 +30,7 @@ if "$wasm_ld" --no-entry --export=main --no-gc-sections --error-limit=0 \
 	echo "Expected the full prototype link to identify unresolved hosted APIs"
 	exit 1
 fi
-expected=$'fclose\nfopen\nfprintf\nfread\nfscanf\nfwrite\nprintf\nqsort\nsnprintf'
+expected=$'fclose\nfopen\nfprintf\nfread\nfscanf\nfwrite\nprintf\nqsort'
 actual=$(sed -n 's/.*undefined symbol: //p' "$build_dir/full-link-errors.txt" | sort -u)
 if [[ "$actual" != "$expected" ]]; then
 	echo "Unexpected full-link dependencies:"
